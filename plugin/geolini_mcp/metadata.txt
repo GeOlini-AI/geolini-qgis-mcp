@@ -1,0 +1,16 @@
+[general]
+name=Geolini MCP
+qgisMinimumVersion=3.34
+description=Conecta QGIS con asistentes de IA mediante el Model Context Protocol (MCP).
+about=Plugin experimental de GeOlini que abre un servidor local en QGIS
+    para que un servidor MCP pueda listar y cargar capas, generar buffers
+    y exportar mapas a petición de un asistente de IA.
+version=0.1.0
+author=GeOlini
+email=geolini.05@gmail.com
+
+experimental=True
+tracker=https://github.com/GeOlini-AI/geolini-qgis-mcp/issues
+repository=https://github.com/GeOlini-AI/geolini-qgis-mcp
+homepage=https://github.com/GeOlini-AI/geolini-qgis-mcp
+tags=mcp,ai,llm,claude,automation
