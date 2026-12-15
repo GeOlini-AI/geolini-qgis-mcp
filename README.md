@@ -1,0 +1,1 @@
+# geolini-qgis-mcp
