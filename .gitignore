@@ -6,6 +6,10 @@ __pycache__/
 # C extensions
 *.so
 
+
+*.zip
+salidas/
+
 # Distribution / packaging
 .Python
 build/
