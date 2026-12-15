@@ -1,6 +1,6 @@
 [general]
 name=Geolini MCP
-qgisMinimumVersion=3.34
+qgisMinimumVersion=3.40
 description=Conecta QGIS con asistentes de IA mediante el Model Context Protocol (MCP).
 about=Plugin experimental de GeOlini que abre un servidor local en QGIS
     para que un servidor MCP pueda listar y cargar capas, generar buffers
