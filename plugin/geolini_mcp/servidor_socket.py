@@ -3,7 +3,7 @@ import json
 from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtNetwork import QTcpServer, QHostAddress
 
-from .plugin import log  # o desde utilidades.py si lo moviste ahí
+from .utilidades import log
 
 
 class ServidorSocket(QObject):
@@ -16,47 +16,60 @@ class ServidorSocket(QObject):
         self.clientes = []                # referencias para que Python no los destruya
 
     def iniciar(self):
-        # TODO: llamar a self.servidor.listen(QHostAddress.LocalHost, self.puerto)
         if self.servidor.listen(QHostAddress.LocalHost, self.puerto):
-            log("Conectado a servidor")
-        else:
-            log("Servidor detenido")
+            log(f"Escuchando en 127.0.0.1:{self.puerto}")
+            return True
+        log(f"No se puede abrir el puerto {self.puerto}: {self.servidor.errorString()}", Qgis.Critical)
+        return False
 
 
     def detener(self):
-        # TODO: cerrar cada socket de self.clientes (socket.close()), vaciar la lista
-        # y cerrar el servidor (self.servidor.close()).
-        for cliente in self.clientes:
-            cliente.detener()
-            self.clientes.remove(cliente)
+        for cliente in list(self.clientes):
+            cliente.close()
+        self.clientes.clear()
         self.servidor.close()
+        log("Servidor detenido")
 
     def _nueva_conexion(self):
-        # TODO: mientras self.servidor.hasPendingConnections():
-        #   socket = self.servidor.nextPendingConnection()
-        #   agregarlo a self.clientes
-        #   conectar socket.readyRead     -> self._leer(socket)
-        #   conectar socket.disconnected  -> self._desconectado(socket)
-        if self.servidor.hasPendingConnections():
+        while self.servidor.hasPendingConnections():
             socket = self.servidor.nextPendingConnection()
             self.clientes.append(socket)
 
+            socket.readyRead.connect(lambda s=socket: self._leer(s))
+            socket.disconnected.connect(lambda s=socket: self._desconectado(s))
+
 
     def _leer(self, socket):
-        # TODO: mientras socket.canReadLine():
-        #   linea = bytes(socket.readLine()).decode("utf-8").strip()
-        #   respuesta = self._atender(linea)
-        #   escribir json.dumps(respuesta, ensure_ascii=False) + "\n", codificado en utf-8
-        ...
+
+        while socket.canReadLine():
+            linea = bytes(socket.readLine()).decode("utf-8").strip()
+            if not linea:
+                continue
+            respuesta = self._atender(linea)
+            texto = json.dumps(respuesta, ensure_ascii=False) + "\n"
+            socket.write(texto.encode("utf-8"))
+
 
     def _atender(self, linea):
-        # TODO: 1) json.loads(linea); si falla (json.JSONDecodeError) devuelve
-        #          {"id": None, "ok": False, "error": "Mensaje no es JSON válido"}
-        #       2) llamar a self.procesar(peticion) dentro de try/except Exception;
-        #          si truena, devuelve {"id": peticion.get("id"), "ok": False, "error": str(e)}
-        # Este método SIEMPRE devuelve un dict. Nunca deja escapar una excepción.
-        ...
+        """Texto -> dict de respuesta. SIEMPRE devuelve un dict, nunca truena."""
+        # 1) ¿Es JSON válido?
+        try:
+            peticion = json.loads(linea)
+        except json.JSONDecodeError:
+            return {"id": None, "ok": False, "error": "El mensaje no es JSON válido."}
+
+        # 2) ¿Es un objeto? (alguien podría mandar una lista o un número)
+        if not isinstance(peticion, dict):
+            return {"id": None, "ok": False, "error": "La petición debe ser un objeto JSON."}
+
+        # 3) Procesar, atrapando cualquier error del comando
+        try:
+            return self.procesar(peticion)
+        except Exception as e:
+            log(f"Error en '{peticion.get('comando')}': {e}", Qgis.Critical)
+            return {"id": peticion.get("id"), "ok": False, "error": str(e)}
 
     def _desconectado(self, socket):
-        # TODO: quitar el socket de self.clientes y llamar socket.deleteLater()
-        ...
+        if socket in self.clientes:
+            self.clientes.remove(socket)
+        socket.deleteLater()              # Qt lo libera cuando sea seguro
