@@ -1,3 +1,4 @@
+from qgis.core import Qgis
 import json
 
 from qgis.PyQt.QtCore import QObject

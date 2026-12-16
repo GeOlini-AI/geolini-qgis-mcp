@@ -2,12 +2,8 @@ from qgis.PyQt.QtWidgets import QAction
 from qgis.core import Qgis
 
 from .servidor_socket import ServidorSocket
+from .despachador import despachar
 from .utilidades import log
-
-
-def procesar_eco(peticion):
-    """Temporal: devuelve lo que recibe. Lo reemplaza el despachador en el paso 3."""
-    return {"id": peticion.get("id"), "ok": True, "resultado": {"eco": peticion}}
 
 
 class GeoliniMCP:
@@ -31,7 +27,7 @@ class GeoliniMCP:
 
     def al_alternar(self, activado):
         if activado:
-            self.servidor = ServidorSocket(procesar_eco)
+            self.servidor = ServidorSocket(despachar)
             if self.servidor.iniciar():
                 self.avisar("Servidor iniciado en el puerto 9876")
             else:

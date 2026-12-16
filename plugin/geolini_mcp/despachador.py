@@ -1,8 +1,9 @@
-from .handlers import sistema
+from .handlers import capas, sistema
 from .utilidades import ErrorComando
 
 COMANDOS = {
     "ping": sistema.ping,
+    "listar_capas": capas.listar_capas,
 }
 
 def respuesta_ok(id_, resultado):
